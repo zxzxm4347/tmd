@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>同一屋檐下 · 三次心跳</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=Noto+Sans+SC:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08080e;--bg2:#0d0d16;--card:#111120;--card2:#161628;
+  --b1:#1e1e36;--b2:#282848;
+  --gold:#c9a55a;--gold2:#e8c97a;--gold3:#f0dfa0;
+  --red:#9b2335;--red2:#c0394a;--red3:#e05565;
+  --blue:#1a3a6a;--blue2:#2a5a9a;--blue3:#5a9aca;
+  --text:#ccc8d8;--text2:#8880a0;--muted:#404060;
+  --white:#f0ecf8;
+  --DG:#c9a55a;--TW:#5a9aca;--JS:#c0394a;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Noto Sans SC',sans-serif;}
+body::before{content:'';position:fixed;inset:0;opacity:.03;pointer-events:none;z-index:9998;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+ 
+.screen{position:fixed;inset:0;display:none;flex-direction:column;overflow:hidden;z-index:1;}
+.screen.active{display:flex;}
+ 
+#s-title{background:var(--bg);align-items:center;justify-content:center;padding:40px 24px;text-align:center;overflow:hidden;}
+.title-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 80%,rgba(201,165,90,.06),transparent),
+  radial-gradient(ellipse 60% 40% at 20% 30%,rgba(90,154,202,.04),transparent),
+  radial-gradient(ellipse 50% 40% at 80% 20%,rgba(192,57,74,.04),transparent);}
+.title-line{font-size:9px;letter-spacing:6px;color:var(--muted);text-transform:uppercase;margin-bottom:28px;animation:fadeUp .8s both;}
+.title-kr{font-family:'Cormorant Garamond',serif;font-size:clamp(48px,13vw,90px);font-weight:300;color:var(--white);line-height:1;font-style:italic;animation:fadeUp .8s .1s both;}
+.title-sub{font-size:clamp(10px,2.5vw,13px);letter-spacing:6px;color:var(--gold);margin:10px 0 28px;animation:fadeUp .8s .2s both;}
+.trio-names{display:flex;gap:16px;justify-content:center;margin-bottom:28px;animation:fadeUp .8s .3s both;flex-wrap:wrap;}
+.tname{font-family:'Cormorant Garamond',serif;font-size:14px;letter-spacing:1px;}
+.tname.dg{color:var(--DG);}
+.tname.tw{color:var(--TW);}
+.tname.js{color:var(--JS);}
+.title-desc{max-width:300px;font-size:12px;line-height:2.1;color:var(--text2);margin-bottom:36px;animation:fadeUp .8s .4s both;}
+.btn-enter{background:transparent;border:1px solid rgba(201,165,90,.25);color:var(--gold);padding:12px 36px;border-radius:10px;font-family:'Noto Serif SC',serif;font-size:13px;letter-spacing:4px;cursor:pointer;transition:.3s;animation:fadeUp .8s .55s both;}
+.btn-enter:active{background:rgba(201,165,90,.06);}
+.t-note{position:absolute;bottom:20px;font-size:9px;color:var(--muted);letter-spacing:2px;text-align:center;padding:0 30px;}
+ 
+#s-bg,#s-personality{background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.setup-header{position:fixed;top:0;left:0;right:0;padding:14px 18px;background:rgba(8,8,14,.95);backdrop-filter:blur(12px);z-index:10;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--b1);}
+.back-btn{background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;padding:4px;}
+.setup-tag{font-size:9px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;}
+.setup-wrap{padding:72px 20px 40px;max-width:440px;margin:0 auto;}
+.setup-h{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--white);font-style:italic;margin-bottom:6px;}
+.setup-sub{font-size:12px;color:var(--text2);line-height:1.8;margin-bottom:22px;}
+ 
+.bg-card{background:var(--card);border:1px solid var(--b1);border-radius:14px;padding:18px;margin-bottom:10px;cursor:pointer;transition:.2s;position:relative;overflow:hidden;}
+.bg-card::before{content:'';position:absolute;inset:0;opacity:0;transition:.2s;}
+.bg-card.dg-bg::before{background:linear-gradient(135deg,rgba(201,165,90,.08),transparent);}
+.bg-card.tw-bg::before{background:linear-gradient(135deg,rgba(90,154,202,.08),transparent);}
+.bg-card.js-bg::before{background:linear-gradient(135deg,rgba(192,57,74,.08),transparent);}
+.bg-card.sel::before{opacity:1;}
+.bg-card.sel{border-color:rgba(201,165,90,.3);}
+.bg-card:active{transform:scale(.99);}
+.bg-accent{font-size:9px;letter-spacing:3px;text-transform:uppercase;margin-bottom:6px;}
+.bg-accent.dg{color:var(--DG);}
+.bg-accent.tw{color:var(--TW);}
+.bg-accent.js{color:var(--JS);}
+.bg-name{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--white);margin-bottom:5px;}
+.bg-desc{font-size:12px;color:var(--text2);line-height:1.7;}
+.bg-trait{font-size:11px;color:var(--muted);margin-top:6px;font-style:italic;}
+.bg-check{position:absolute;top:14px;right:14px;width:18px;height:18px;border-radius:50%;border:1px solid var(--b2);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--gold);transition:.2s;}
+.bg-card.sel .bg-check{background:rgba(201,165,90,.12);border-color:rgba(201,165,90,.4);}
+ 
+.btn-confirm{width:100%;background:transparent;border:1px solid rgba(201,165,90,.2);color:var(--gold);padding:12px;border-radius:10px;font-family:'Noto Serif SC',serif;font-size:13px;letter-spacing:2px;cursor:pointer;margin-top:10px;transition:.2s;}
+.btn-confirm:disabled{opacity:.3;cursor:not-allowed;}
+.btn-confirm:not(:disabled):active{background:rgba(201,165,90,.05);}
+ 
+#s-game{background:var(--bg);}
+.g-header{display:flex;align-items:center;justify-content:space-between;padding:11px 14px 8px;border-bottom:1px solid var(--b1);background:rgba(8,8,14,.94);backdrop-filter:blur(14px);flex-shrink:0;z-index:10;}
+.g-title{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--white);font-style:italic;}
+.g-ch{font-size:9px;letter-spacing:2px;color:var(--muted);margin-top:1px;}
+.hearts{display:flex;gap:8px;}
+.heart-item{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.h-name{font-size:8px;letter-spacing:1px;}
+.h-name.dg{color:var(--DG);}
+.h-name.tw{color:var(--TW);}
+.h-name.js{color:var(--JS);}
+.h-bar{width:34px;height:2px;background:var(--b1);border-radius:2px;overflow:hidden;}
+.h-fill{height:100%;border-radius:2px;transition:width .5s;}
+.h-fill.dg{background:linear-gradient(90deg,#8a6520,var(--DG));}
+.h-fill.tw{background:linear-gradient(90deg,#1a4070,var(--TW));}
+.h-fill.js{background:linear-gradient(90deg,#6a1520,var(--JS));}
+.h-num{font-size:8px;color:var(--text2);}
+.g-menu{background:none;border:none;color:var(--text2);font-size:18px;cursor:pointer;padding:4px 8px;}
+.g-chat{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 13px 180px;}
+ 
+.msg-row{display:flex;gap:7px;margin-bottom:14px;animation:msgIn .32s ease both;}
+.msg-row.player{flex-direction:row-reverse;}
+@keyframes msgIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.msg-avi{width:30px;height:30px;border-radius:50%;flex-shrink:0;align-self:flex-end;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:13px;font-weight:600;color:var(--white);}
+.avi-DG{background:linear-gradient(135deg,#3a2a08,#6a4a18);}
+.avi-TW{background:linear-gradient(135deg,#0a1a30,#1a3a60);}
+.avi-JS{background:linear-gradient(135deg,#2a0810,#5a1828);}
+.avi-P{background:linear-gradient(135deg,#1a1a2a,#2a2a3a);}
+.msg-body{max-width:80%;}
+.msg-who{font-size:9px;color:var(--muted);margin-bottom:3px;letter-spacing:.5px;}
+.msg-row.player .msg-who{text-align:right;}
+.msg-bubble{padding:10px 13px;font-size:13px;line-height:1.8;}
+.npc-DG .msg-bubble{background:rgba(201,165,90,.07);border:1px solid rgba(201,165,90,.15);color:var(--text);border-radius:4px 14px 14px 14px;}
+.npc-TW .msg-bubble{background:rgba(90,154,202,.07);border:1px solid rgba(90,154,202,.15);color:var(--text);border-radius:4px 14px 14px 14px;}
+.npc-JS .msg-bubble{background:rgba(192,57,74,.07);border:1px solid rgba(192,57,74,.15);color:var(--text);border-radius:4px 14px 14px 14px;}
+.msg-row.player .msg-bubble{background:rgba(201,165,90,.06);border:1px solid rgba(201,165,90,.12);color:rgba(240,224,180,.9);border-radius:14px 4px 14px 14px;}
+.msg-row.system .msg-bubble{background:rgba(201,165,90,.03);border:1px solid rgba(201,165,90,.08);color:rgba(201,165,90,.55);border-radius:8px;font-family:'Noto Serif SC',serif;font-size:11.5px;line-height:2.1;font-style:italic;}
+.msg-row.system{justify-content:center;}
+.msg-row.system .msg-body{max-width:94%;}
+.stat-tags{margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;}
+.stag{font-size:9px;padding:2px 7px;border-radius:8px;}
+.stag.dg-up{color:var(--DG);background:rgba(201,165,90,.1);}
+.stag.tw-up{color:var(--TW);background:rgba(90,154,202,.1);}
+.stag.js-up{color:var(--JS);background:rgba(192,57,74,.1);}
+ 
+.scene-blk{background:rgba(201,165,90,.025);border-left:2px solid rgba(201,165,90,.12);border-radius:0 6px 6px 0;padding:11px 15px;margin-bottom:14px;font-family:'Noto Serif SC',serif;font-size:12px;line-height:2.1;color:rgba(201,165,90,.5);animation:msgIn .32s ease both;}
+ 
+.ev-card{background:var(--card);border:1px solid var(--b2);border-radius:12px;padding:13px 15px;margin-bottom:14px;animation:msgIn .32s ease both;}
+.ev-type{font-size:8px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:4px;}
+.ev-title{font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--white);margin-bottom:4px;}
+.ev-body{font-size:12px;color:var(--text2);line-height:1.7;}
+ 
+.sms-wrap{background:linear-gradient(160deg,#0c0c18,#0a0a14);border:1px solid rgba(120,100,160,.14);border-radius:14px;padding:13px;margin-bottom:14px;animation:msgIn .32s ease both;}
+.sms-time{font-size:8px;color:rgba(160,140,200,.4);text-align:center;margin-bottom:10px;letter-spacing:3px;}
+.sms-line{display:flex;gap:6px;margin-bottom:7px;}
+.sms-line.r{flex-direction:row-reverse;}
+.sms-bbl{font-size:12.5px;line-height:1.75;padding:9px 12px;border-radius:13px;max-width:82%;}
+.sms-line:not(.r) .sms-bbl{background:rgba(255,255,255,.05);color:var(--text);}
+.sms-line.r .sms-bbl{background:rgba(201,165,90,.1);color:rgba(240,224,180,.9);}
+ 
+.group-wrap{background:var(--card);border:1px solid var(--b1);border-radius:14px;overflow:hidden;margin-bottom:14px;animation:msgIn .32s ease both;}
+.group-header{padding:10px 14px;background:var(--card2);border-bottom:1px solid var(--b1);font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px;}
+.group-body{padding:12px 14px;}
+.gmsg{display:flex;gap:7px;margin-bottom:8px;}
+.gmsg-avi{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-family:'Cormorant Garamond',serif;color:var(--white);flex-shrink:0;}
+.gmsg-body .gm-who{font-size:9px;margin-bottom:2px;}
+.gmsg-body .gm-who.dg{color:var(--DG);}
+.gmsg-body .gm-who.tw{color:var(--TW);}
+.gmsg-body .gm-who.js{color:var(--JS);}
+.gmsg-body .gm-who.oth{color:var(--muted);}
+.gmsg-body .gm-text{font-size:12px;color:var(--text);line-height:1.6;}
+ 
+.intimate-blk{background:linear-gradient(160deg,rgba(155,35,53,.06),rgba(13,13,22,.8));border:1px solid rgba(155,35,53,.18);border-radius:14px;padding:16px;margin-bottom:14px;animation:msgIn .32s ease both;}
+.intimate-label{font-size:8px;letter-spacing:3px;color:rgba(192,57,74,.5);text-transform:uppercase;margin-bottom:8px;}
+.intimate-text{font-family:'Noto Serif SC',serif;font-size:13px;line-height:2.2;color:rgba(220,200,210,.8);}
+ 
+.choices-wrap{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(8,8,14,1) 55%,transparent);padding:10px 13px 28px;z-index:20;}
+.choices-label{font-size:8px;letter-spacing:2px;color:var(--muted);text-align:center;margin-bottom:7px;}
+.choice-btn{width:100%;background:rgba(255,255,255,.02);border:1px solid var(--b1);color:var(--text);padding:11px 14px;border-radius:10px;font-size:12.5px;font-family:'Noto Sans SC',sans-serif;line-height:1.5;text-align:left;cursor:pointer;margin-bottom:6px;transition:.15s;display:flex;align-items:center;gap:9px;}
+.choice-btn:last-child{margin-bottom:0;}
+.choice-btn:active{border-color:rgba(201,165,90,.25);background:rgba(201,165,90,.03);}
+.choice-num{width:17px;height:17px;border-radius:50%;background:var(--b1);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--muted);flex-shrink:0;}
+.c-hint{font-size:9px;padding:2px 7px;border-radius:8px;margin-left:auto;flex-shrink:0;}
+.hint-DG{background:rgba(201,165,90,.1);color:var(--DG);}
+.hint-TW{background:rgba(90,154,202,.1);color:var(--TW);}
+.hint-JS{background:rgba(192,57,74,.1);color:var(--JS);}
+.hint-N{background:rgba(128,128,128,.08);color:var(--muted);}
+ 
+#s-menu{background:rgba(8,8,14,.96);backdrop-filter:blur(20px);z-index:50;align-items:center;justify-content:center;padding:40px 24px;}
+.menu-card{background:var(--card);border:1px solid var(--b2);border-radius:16px;padding:22px;width:100%;max-width:280px;}
+.menu-title{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--white);text-align:center;font-style:italic;margin-bottom:16px;}
+.menu-btn{width:100%;background:none;border:1px solid var(--b1);color:var(--text);padding:11px 14px;border-radius:9px;font-size:13px;cursor:pointer;margin-bottom:7px;text-align:left;display:flex;align-items:center;gap:9px;transition:.2s;}
+.menu-btn:last-child{margin-bottom:0;}
+.menu-btn:active{background:var(--card2);}
+.menu-divider{height:1px;background:var(--b1);margin:6px 0;}
+ 
+.ch-ov{position:fixed;inset:0;background:rgba(8,8,14,.96);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;pointer-events:none;opacity:0;transition:opacity .5s;}
+.ch-ov.show{opacity:1;}
+.co-num{font-size:9px;letter-spacing:5px;color:var(--gold);margin-bottom:12px;text-transform:uppercase;}
+.co-title{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,7vw,38px);color:var(--white);line-height:1.2;margin-bottom:8px;font-style:italic;}
+.co-sub{font-size:11px;color:var(--text2);letter-spacing:2px;}
+ 
+#s-ending{background:var(--bg);align-items:center;justify-content:center;padding:40px 24px;text-align:center;overflow-y:auto;}
+.e-badge{font-size:50px;margin-bottom:16px;animation:fadeUp .8s both;}
+.e-title{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--white);font-style:italic;margin-bottom:6px;animation:fadeUp .8s .15s both;}
+.e-who{font-size:10px;letter-spacing:3px;margin-bottom:16px;animation:fadeUp .8s .3s both;}
+.e-who.dg{color:var(--DG);}
+.e-who.tw{color:var(--TW);}
+.e-who.js{color:var(--JS);}
+.e-who.alone{color:var(--muted);}
+.e-desc{font-size:13px;color:var(--text2);line-height:2.1;max-width:320px;margin:0 auto 26px;white-space:pre-line;animation:fadeUp .8s .45s both;}
+.e-hearts{display:flex;gap:18px;justify-content:center;margin-bottom:26px;animation:fadeUp .8s .6s both;}
+.e-h{text-align:center;}
+.e-h-num{font-family:'Cormorant Garamond',serif;font-size:24px;}
+.e-h-num.dg{color:var(--DG);}
+.e-h-num.tw{color:var(--TW);}
+.e-h-num.js{color:var(--JS);}
+.e-h-label{font-size:8px;color:var(--muted);letter-spacing:1px;margin-top:2px;}
+.btn-restart{background:transparent;border:1px solid var(--b1);color:var(--text2);padding:11px 30px;border-radius:9px;font-size:12px;cursor:pointer;letter-spacing:2px;animation:fadeUp .8s .75s both;}
+.btn-restart:active{border-color:rgba(201,165,90,.25);}
+ 
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+::-webkit-scrollbar{width:2px;}
+::-webkit-scrollbar-thumb{background:var(--b2);}
+</style>
+</head>
+<body>
+ 
+<div class="ch-ov" id="chOv">
+  <div class="co-num" id="coNum"></div>
+  <div class="co-title" id="coTitle"></div>
+  <div class="co-sub" id="coSub"></div>
+</div>
+ 
+<div class="screen active" id="s-title">
+  <div class="title-bg"></div>
+  <div class="title-line">ORIGINAL STORY · FICTION · ALL AGES</div>
+  <div class="title-kr">同一屋檐下</div>
+  <div class="title-sub">세 번의 심장박동</div>
+  <div class="trio-names">
+    <span class="tname dg">李道景</span>
+    <span style="color:var(--muted);font-size:12px;">·</span>
+    <span class="tname tw">姜太吾</span>
+    <span style="color:var(--muted);font-size:12px;">·</span>
+    <span class="tname js">徐俊瑞</span>
+  </div>
+  <p class="title-desc">
+    三个男人，纯属虚构。<br>
+    一栋公寓，三种心跳。<br>
+    你可以让他们都靠近——<br>
+    但故事的最后，只有一个答案。
+  </p>
+  <button class="btn-enter" onclick="goTo('s-bg')">进入故事</button>
+  <div class="t-note">本作品纯属虚构原创，人物、地点、事件均为杜撰，如有雷同纯属巧合</div>
+</div>
+ 
+<div class="screen" id="s-bg">
+  <div class="setup-header">
+    <button class="back-btn" onclick="goTo('s-title')">←</button>
+    <span class="setup-tag">选择你的背景</span>
+  </div>
+  <div class="setup-wrap">
+    <h2 class="setup-h">你是谁？</h2>
+    <p class="setup-sub">你的背景决定了你进入他们世界的方式，以及你在他们眼中的位置。</p>
+    <div id="bgList"></div>
+    <button class="btn-confirm" id="btnBg" onclick="goTo('s-personality')" disabled>下一步</button>
+  </div>
+</div>
+ 
+<div class="screen" id="s-personality">
+  <div class="setup-header">
+    <button class="back-btn" onclick="goTo('s-bg')">←</button>
+    <span class="setup-tag">选择你的性格</span>
+  </div>
+  <div class="setup-wrap">
+    <h2 class="setup-h">你的态度</h2>
+    <p class="setup-sub">面对三个同时靠近你的男人，你会是哪种人？</p>
+    <div id="pList"></div>
+    <button class="btn-confirm" id="btnP" onclick="startGame()" disabled>开始故事</button>
+  </div>
+</div>
+ 
+<div class="screen" id="s-game">
+  <div class="g-header">
+    <div>
+      <div class="g-title">同一屋檐下</div>
+      <div class="g-ch" id="gCh">序章</div>
+    </div>
+    <div class="hearts">
+      <div class="heart-item">
+        <div class="h-name dg">道景</div>
+        <div class="h-bar"><div class="h-fill dg" id="fDG" style="width:10%"></div></div>
+        <div class="h-num" id="nDG">10</div>
+      </div>
+      <div class="heart-item">
+        <div class="h-name tw">太吾</div>
+        <div class="h-bar"><div class="h-fill tw" id="fTW" style="width:10%"></div></div>
+        <div class="h-num" id="nTW">10</div>
+      </div>
+      <div class="heart-item">
+        <div class="h-name js">俊瑞</div>
+        <div class="h-bar"><div class="h-fill js" id="fJS" style="width:10%"></div></div>
+        <div class="h-num" id="nJS">10</div>
+      </div>
+    </div>
+    <button class="g-menu" onclick="goTo('s-menu')">☰</button>
+  </div>
+  <div class="g-chat" id="gChat"></div>
+  <div class="choices-wrap" id="choicesWrap" style="display:none;">
+    <div class="choices-label">——— 做出选择 ———</div>
+    <div id="choicesList"></div>
+  </div>
+</div>
+ 
+<div class="screen" id="s-menu" style="display:none;">
+  <div class="menu-card">
+    <div class="menu-title">同一屋檐下</div>
+    <button class="menu-btn" onclick="goTo('s-game')">▶ 继续</button>
+    <button class="menu-btn" onclick="doSave()">💾 保存</button>
+    <button class="menu-btn" onclick="doLoad()">📂 读取</button>
+    <div class="menu-divider"></div>
+    <button class="menu-btn" onclick="if(confirm('确定重新开始？'))hardRestart()">↺ 重新开始</button>
+  </div>
+</div>
+ 
+<div class="screen" id="s-ending" style="display:none;">
+  <div class="e-badge" id="eBadge">✦</div>
+  <div class="e-title" id="eTitle"></div>
+  <div class="e-who" id="eWho"></div>
+  <div class="e-desc" id="eDesc"></div>
+  <div class="e-hearts">
+    <div class="e-h"><div class="e-h-num dg" id="ef1">—</div><div class="e-h-label">道景</div></div>
+    <div class="e-h"><div class="e-h-num tw" id="ef2">—</div><div class="e-h-label">太吾</div></div>
+    <div class="e-h"><div class="e-h-num js" id="ef3">—</div><div class="e-h-label">俊瑞</div></div>
+  </div>
+  <button class="btn-restart" onclick="hardRestart()">重新开始</button>
+</div>
+ 
+<script>
+// ══════════════════════════════════════
+// DATA — 全部原创人物
+// ══════════════════════════════════════
+const BG_OPTIONS = [
+  {id:'architect',tag:'건축가',name:'独立建筑师',accent:'dg',
+   desc:'你刚结束一个海外项目回国，接下了这栋公寓楼的翻新设计——没想到自己也搬了进来。',
+   trait:'习惯观察空间与人的关系，说话不多，但看得很准。'},
+  {id:'writer',tag:'작가',name:'自由撰稿人',accent:'tw',
+   desc:'你靠写稿为生，时间自由，喜欢在楼下的咖啡馆待一整天，谁都能跟你聊上几句。',
+   trait:'好奇心重，容易和人熟络，但很少让人看到你真正在意什么。'},
+  {id:'trainer',tag:'트레이너',name:'私人健身教练',accent:'js',
+   desc:'你在附近一家健身工作室带课，作息规律，社交圈不大，但很受熟客信任。',
+   trait:'不爱多话，但观察力惊人，习惯用行动而不是语言表达。'},
+];
+ 
+const PERSONALITIES = [
+  {id:'queen',name:'女王型',icon:'♛',
+   desc:'你知道他们都在看你，你享受这种注意，但你不廉价地给予任何东西。',
+   tone:'掌控感强，偶尔露出一点柔软，反差让人上瘾'},
+  {id:'cold',name:'冷淡型',icon:'❄',
+   desc:'你对谁都保持距离，你的温柔要靠他们自己挣来。',
+   tone:'话少，但每句都够分量，让人想猜你在想什么'},
+  {id:'bold',name:'直接型',icon:'⚡',
+   desc:'你不玩欲擒故纵，你直接说你想要什么，让他们措手不及。',
+   tone:'大胆直接，偶尔让他们反而不知所措'},
+  {id:'soft',name:'温柔型',icon:'🤍',
+   desc:'你的温柔是真实的，你让每个人都觉得被你看见了——这很危险。',
+   tone:'细腻，记得所有细节，让他们无法拒绝依赖你'},
+];
+ 
+// 三位原创男主角性格台词库
+const DG_RESPONSES = {
+  greeting:['……你来了。','嗯，坐。','（停顿一下）……我等你一会儿了。','你来得比我想的早。'],
+  flirt:['别这样看我。','（眼神移开）……你知道你在做什么吗。','我告诉过自己不要在意你。','……没想到你会这样说。'],
+  jealous:['他刚才跟你说什么了。','（语气平静，但眼神不平静）……你和太吾走得很近。','俊瑞那个人，你要注意一点。','……没什么，只是看到了。'],
+  intimate:['……过来一点。（声音放低）','你现在离我很近。','我不确定我还能继续忍着。','……嗯，就这样。别动。'],
+  reject:['……我知道了。','（沉默）','没事，是我想多了。','……好。（转身）'],
+  sweet:['你今天……比平时好看。','……有时候我不知道该怎么跟你说话。','我在想你的时候，比我以为的频繁。','（轻声）你愿意陪我待一会儿吗。'],
+};
+const TW_RESPONSES = {
+  greeting:['哟，来了啊。','（笑）我就知道你会来。','你今天来晚了，我都开始以为你不来了。','（耳机摘下来）进来坐。'],
+  flirt:['（嘴角上扬）……你在撩我吗。','哈，你这话让我想……算了。','（往你这边靠近一点）你最好说真的。','……你知道这样说很危险吗。'],
+  jealous:['道景刚才跟你说什么了，说这么久。','（轻描淡写）……哦，你跟俊瑞挺好聊的嘛。','没有，我只是觉得，他不是你那种人。','……随便，你开心就好。（语气明显不对）'],
+  intimate:['……你现在的眼神，不太对。','（手放在你旁边）我们两个，现在，有点近。','你知道我在想什么吗。','……我没想到你会让我靠这么近。'],
+  reject:['好嘛，我明白。','（笑了笑，没到眼睛）……行，我知道了。','不强求。（停）真的。','……嗯。那你去吧。'],
+  sweet:['你笑起来……有点让我分心。','我发现，我喜欢你在我身边的感觉。','（突然认真）……你对我来说，不是普通朋友那种。','喂，我可不可以……（顿住了）算了，下次再说。'],
+};
+const JS_RESPONSES = {
+  greeting:['……你到了。','（点头，没多说）','坐。（直接）','我在等你。'],
+  flirt:['……（沉默看你）','别说这种话，我会当真的。','你知道你在对谁说这话吗。','（低头，声音压低）……再说一遍。'],
+  jealous:['太吾那个人，你最好不要太靠近。','（面无表情）……道景跟你说话，说了多久。','……没事，我只是不喜欢别人碰你。（停顿）我是说……','随便。（但之后一直盯着你）'],
+  intimate:['……过来。','我现在很想……（停）','你现在站的位置，让我很难保持理智。','（把你挡在墙边，声音极低）……你怕我吗。'],
+  reject:['……好。','我知道了。（离开）','（一句话都没有，只是走了）','……以后可以不用再解释了。'],
+  sweet:['我不说什么好听的，但我每次见你，都没想过要走。','你不知道我有多少次想直接告诉你。','……如果你允许的话，我想一直这样。','你在我这里，和别人不一样。'],
+};
+ 
+// ══════════════════════════════════════
+// STORY BUILDER
+// ══════════════════════════════════════
+function buildStory(bgId, pId) {
+  const uid = () => Math.random().toString(36).slice(2,8);
+  const sc  = t => ({id:uid(),type:'scene',text:t});
+  const npc = (who,t,dg=0,tw=0,js=0) => ({id:uid(),type:'npc',who,text:t,dg,tw,js});
+  const you = t => ({id:uid(),type:'player',text:t});
+  const ev  = (et,ti,bo) => ({id:uid(),type:'event',evType:et,title:ti,body:bo});
+  const sms = (time,msgs) => ({id:uid(),type:'sms',time,msgs});
+  const grp = (title,msgs) => ({id:uid(),type:'group',title,msgs});
+  const int = (label,text) => ({id:uid(),type:'intimate',label,text});
+  const ch  = (text,hint,fx,next) => ({text,hint,fx,next});
+ 
+  const BG_INTRO = {
+    architect:'临溪公寓的翻新方案刚交上去，你没想到甲方顺手把顶楼一间样板房低价租给了你——你成了这栋楼最新的住户。',
+    writer:'新专栏的截稿日刚过，你搬进临溪公寓的那天，电梯坏了，你扛着两箱书爬了七层楼。',
+    trainer:'工作室刚续了新的年约，你租的房子到期，同事随口提了一句临溪公寓在招租，你当天就去看了房。',
+  };
+  const P_TONE = {
+    queen:'你的语气带着天然的掌控感，慢条斯理，但每个字都落地有声。',
+    cold:'你保持着礼貌的距离，表情干净，让人猜不透你在想什么。',
+    bold:'你直接开口，不绕弯子，偶尔让对方措手不及。',
+    soft:'你的语气温柔，但眼睛很认真，记住所有值得记住的细节。',
+  };
+ 
+  const nodes = {};
+ 
+  // ═══ 序章 ═══
+  const s0 = {id:'s0',type:'chapter_gate',num:'序章',title:'搬进七楼那天',sub:'临溪公寓 · 三个陌生人',next:'s0a'};
+  const s0a = {id:'s0a',type:'seq',items:[
+    sc(BG_INTRO[bgId]),
+    sc(P_TONE[pId]),
+    sc('搬家那天，走廊里堆着你的箱子，你正想办法一个人搬起最重的那箱书。'),
+    sc('第一个出现的是李道景。他从隔壁房间走出来，看了你一眼，没多问，直接弯腰帮你抬起了另一头。'),
+    npc('DG','……你一个人搬？（皱眉）',5,0,0),
+    you('（愣了一下）习惯了。'),
+    npc('DG','（没接话，只是把箱子一路抬到你门口）……以后有需要，敲隔壁的门。',7,0,0),
+  ],choices:[
+    ch('谢谢你，我记住了。','DG',{dg:8,tw:0,js:0},'s0b'),
+    ch('（点点头，没多说什么）','N',{dg:5,tw:0,js:0},'s0b'),
+  ]};
+ 
+  const s0b = {id:'s0b',type:'seq',items:[
+    sc('道景刚走，楼梯口就传来一阵脚步声和相机快门声。'),
+    npc('TW','（举着相机对你）哟，新邻居？光线正好，别动别动。',0,6,0),
+    sc('姜太吾按下快门，然后凑过来看你，笑得很自来熟。'),
+    npc('TW','我姜太吾，住六楼。你要不要看看拍的怎么样？',0,7,0),
+    npc('DG','（从门里探出头）……你又在骚扰邻居。',5,0,0),
+    npc('TW','（对道景挑眉）这叫"欢迎仪式"，哥你不懂。',0,7,0),
+  ],choices:[
+    ch('（凑过去看照片）拍得还不错。','TW',{dg:3,tw:8,js:0},'s0c'),
+    ch('（对道景）他一直这样吗？','DG',{dg:7,tw:4,js:0},'s0c'),
+  ]};
+ 
+  const s0c = {id:'s0c',type:'seq',items:[
+    sc('第三个人是你自己撞见的。'),
+    sc('你抱着最后一箱东西上楼时，脚下一滑，一只手稳稳地从后面扶住了箱子和你的手臂。'),
+    npc('JS','……小心点。',0,0,7),
+    sc('你回头，是个没什么表情、身形很挺拔的男人，穿着运动服，看起来刚练完。'),
+    npc('JS','八楼，徐俊瑞。（说完就要接过箱子）',0,0,7),
+    you('（下意识没松手）我自己可以——'),
+    npc('JS','（没等你说完，直接拎走）……到你门口。',0,0,9),
+  ],choices:[
+    ch('（跟上他）你力气真大。','JS',{dg:0,tw:0,js:9},'s0d'),
+    ch('（笑了一下）你们这栋楼都这么热心？','N',{dg:3,tw:3,js:6},'s0d'),
+  ]};
+ 
+  const s0d = {id:'s0d',type:'seq',items:[
+    sc('搬家第一天，你还没来得及喘口气，就已经认全了这层楼最显眼的三个邻居。'),
+    ev('🏢 设定','临溪公寓','一栋六层小型住宅楼，居民不多，彼此都算熟脸。李道景住六楼、姜太吾住六楼另一侧、徐俊瑞住八楼，你住七楼——正好夹在中间。'),
+    sc('晚上收拾到很晚，你靠在窗边喝水，脑子里还转着今天这三张脸。'),
+  ],choices:[
+    ch('（把三个人的名字记进手机备忘录）','N',{dg:0,tw:0,js:0},'ch1'),
+  ]};
+ 
+  // ═══ 第一章 ═══
+  const ch1 = {id:'ch1',type:'chapter_gate',num:'第一章',title:'电梯里的三分钟',sub:'距离，有时候只是一个楼层的问题',next:'ch1a'};
+  const ch1a = {id:'ch1a',type:'seq',items:[
+    sc('第二天早上，你在等电梯。门开了，里面是姜太吾，耳机挂着，手里拎着一杯没喝完的美式。'),
+    npc('TW','……哦，你啊。（往旁边挪了挪）进来。',0,5,0),
+    sc('电梯在六楼停了，道景进来，看到你们两个，停顿了一秒。'),
+    npc('DG','……（没说话，站到另一边）',4,0,0),
+    sc('太吾在下一层出去了，回头对你挤了个眉毛。'),
+    sc('剩下你和道景，从六楼到七楼，大概二十秒。'),
+    npc('DG','……昨晚，谢谢你的水果。（低声）',6,0,0),
+    you('举手之劳。'),
+    npc('DG','……（门开了）算了，改天请你吃饭。',8,0,0),
+  ],choices:[
+    ch('等一下——你说改天是什么时候？','DG',{dg:10,tw:0,js:0},'ch1b_DG'),
+    ch('（笑着点头，先出电梯去找太吾）','TW',{dg:3,tw:8,js:0},'ch1b_TW'),
+    ch('（往楼上走，正好碰见刚跑完步的俊瑞）','JS',{dg:0,tw:0,js:10},'ch1b_JS'),
+  ]};
+ 
+  const ch1b_DG = {id:'ch1b_DG',type:'seq',items:[
+    sc('你在走廊里叫住了他，他转过来，表情有点意外。'),
+    npc('DG','……（停）你是认真问的？',7,0,0),
+    you('我从来不只是回话。'),
+    npc('DG','……（沉默三秒，然后点头）好。这周六，晚上七点。',9,0,0),
+    sc('他走进自己家门之前，你看到他脸上有什么东西松开了一点。'),
+  ],next:'ch1c'};
+ 
+  const ch1b_TW = {id:'ch1b_TW',type:'seq',items:[
+    sc('太吾在楼下等你，像是预料到你会下来。'),
+    npc('TW','（笑）道景哥说什么了，说完才走？',0,7,0),
+    you('说要请我吃饭。'),
+    npc('TW','……哈，他动作挺快啊。（转正脸）喂，你今天有空吗，我知道一家好吃的。',0,9,0),
+    sc('他带你去了楼下一家只有五张桌子的小店，说是他拍照时发现的秘密基地。你们坐了两个小时，说了很多，笑了很多。'),
+  ],next:'ch1c'};
+ 
+  const ch1b_JS = {id:'ch1b_JS',type:'seq',items:[
+    sc('楼梯间，俊瑞正靠着墙擦汗，看到你，直起身。'),
+    npc('JS','……（低头看你）这么早出门。',0,0,7),
+    you('习惯了，你也是？'),
+    npc('JS','……跑步。（停顿）你要不要试试。',0,0,7),
+    you('（没拒绝）'),
+    npc('JS','……（侧身让路）明天六点，楼下见。',0,0,10),
+    sc('他说完就上楼了，脚步很稳，你站在原地，觉得这个约定来得毫无预兆，却也没有拒绝的理由。'),
+  ],next:'ch1c'};
+ 
+  const ch1c = {id:'ch1c',type:'seq',items:[
+    sc('第一章还没结束，你已经让三个人各自以为，你在意的是他。'),
+    grp('三人群聊 · 「临溪住户」',[
+      {who:'TW',cls:'tw',t:'喂，你们今天都跟七楼那位聊了吧'},
+      {who:'JS',cls:'js',t:'嗯'},
+      {who:'DG',cls:'dg',t:'……'},
+      {who:'TW',cls:'tw',t:'道景哥这是心虚了吧哈哈哈哈'},
+      {who:'DG',cls:'dg',t:'没有的事。'},
+      {who:'JS',cls:'js',t:'（已读不回）'},
+      {who:'TW',cls:'tw',t:'你们两个有问题。'},
+    ]),
+    sc('你当然不知道这条对话的存在。但你知道，接下来不会简单。'),
+  ],choices:[
+    ch('（存好三个人的联系方式）','N',{dg:2,tw:2,js:2},'ch2')
+  ]};
+ 
+  // ═══ 第二章 ═══
+  const ch2 = {id:'ch2',type:'chapter_gate',num:'第二章',title:'靠近的方式',sub:'三个人，三种温度，你开始分不清自己的心跳',next:'ch2a'};
+  const ch2a = {id:'ch2a',type:'seq',items:[
+    sc('那之后的两周，三个人用各自的方式出现在你的生活里。'),
+    sc('道景是最安静的那个。他不主动打扰，但他总是"恰好"在。你出门，他在等电梯；你回来，走廊里有他的背影。'),
+    sc('某天下午，他敲了你的门，手里拿着一个纸袋。'),
+    npc('DG','……楼下新开了一家，不知道你吃不吃这个。（放下就要走）',8,0,0),
+    you('（叫住他）道景。'),
+    npc('DG','（转身，等）',6,0,0),
+  ],choices:[
+    ch('进来喝杯茶吧。','DG',{dg:12,tw:0,js:0},'ch2b'),
+    ch('谢谢，你要进来吗。（平静问）','N',{dg:9,tw:0,js:0},'ch2b'),
+  ]};
+ 
+  const ch2b = {id:'ch2b',type:'seq',items:[
+    sc('他坐在你的沙发上，背很直，手放在膝盖上，像是不太习惯放松。'),
+    npc('DG','……你做这行多久了。（平静地问）',5,0,0),
+    you('说来话长，你呢？'),
+    npc('DG','七年前接手家里的事务所。（停）你比我想的更……沉得住。',7,0,0),
+    you('你以为我会是什么样的？'),
+    npc('DG','……没有预期。（低头）这是第一次，我对一个人没有预期。',10,0,0),
+    sc('他走的时候，在门口停了一下，回头，表情是你没见过的认真。'),
+    npc('DG','……可不可以，有时候，我来找你说话。',11,0,0),
+  ],choices:[
+    ch('可以。随时。','DG',{dg:13,tw:0,js:0},'ch2c'),
+    ch('看情况。（慢慢说）','N',{dg:9,tw:0,js:0},'ch2c'),
+  ]};
+ 
+  const ch2c = {id:'ch2c',type:'seq',items:[
+    sc('同一周，太吾用的方式完全不同。'),
+    sc('他发消息，发语音，发各种没头没脑的表情包，然后在深夜突然认真：'),
+    sms('周三 01:40',[
+      {r:false,t:'你睡了吗'},
+      {r:true, t:'还没'},
+      {r:false,t:'我能问你一个问题吗'},
+      {r:true, t:'问'},
+      {r:false,t:'你对道景哥，是什么感觉'},
+      {r:true, t:'……你为什么问这个'},
+      {r:false,t:'就是想知道'},
+      {r:true, t:'为什么你想知道'},
+      {r:false,t:'（发了个表情包逃掉了）'},
+      {r:false,t:'……因为我也想知道，你对我，是什么感觉'},
+    ]),
+  ],choices:[
+    ch('……你先说你对我什么感觉。','TW',{dg:0,tw:13,js:0},'ch2d'),
+    ch('（已读不回，留着他猜）','N',{dg:0,tw:10,js:3},'ch2d'),
+  ]};
+ 
+  const ch2d = {id:'ch2d',type:'seq',items:[
+    sc('俊瑞的方式是最直接的，也是最让你难处理的。'),
+    sc('周六早上你按约定下楼，他已经在热身。跑完那圈，他停在你身边，忽然说：'),
+    npc('JS','……你会打拳吗。（直接问）',0,0,7),
+    you('不会。'),
+    npc('JS','我教你。（不是问句）',0,0,8),
+    sc('他站在你背后，调整你握拳的姿势，他的手很大，箍住你的时候，你的呼吸停了一下。'),
+    npc('JS','……放松。（声音在你耳边，很近）',0,0,10),
+    int('张力','他的体温透过薄薄的衣料传过来，你能感觉到他的呼吸节奏，规律而沉稳。你不知道他有没有注意到你的心跳乱了。他只是继续，非常平静地，说："再来一次。"'),
+  ],choices:[
+    ch('（专注练，不让他看出异常）','JS',{dg:0,tw:0,js:12},'ch3'),
+    ch('（停下来，转身面对他）','JS',{dg:0,tw:0,js:14},'ch3'),
+  ]};
+ 
+  // ═══ 第三章 ═══
+  const ch3 = {id:'ch3',type:'chapter_gate',num:'第三章',title:'醋意这件事',sub:'他们开始注意到，你在另外两个人那里花了多少时间',next:'ch3a'};
+  const ch3a = {id:'ch3a',type:'seq',items:[
+    sc('三周后，你发现了一件事——他们三个对彼此的动态，都比表面上显示的更敏感。'),
+    sc('那天你和太吾在楼下咖啡馆说话，笑得比较大声，道景经过，透过玻璃看了一眼，没进来。'),
+    sc('太吾注意到了，眯了一下眼睛。'),
+    npc('TW','……道景哥，进来啊！（冲着窗外喊）',0,6,0),
+    sc('道景进来了，在你旁边坐下，点了一杯什么，没有说话。'),
+    npc('DG','（对你）……你们聊什么。',6,0,0),
+    npc('TW','（接话）聊她/他的工作啊，很厉害的，你不知道吗。',0,7,0),
+    npc('DG','……（对你）你没告诉我。',7,0,0),
+  ],choices:[
+    ch('没想到你想知道。','DG',{dg:10,tw:3,js:0},'ch3b_DG'),
+    ch('（对太吾）你帮我说了。','TW',{dg:4,tw:10,js:0},'ch3b_TW'),
+  ]};
+ 
+  const ch3b_DG = {id:'ch3b_DG',type:'seq',items:[
+    sc('道景沉默了一下，端起杯子，语气比平时平了一个度。'),
+    npc('DG','……我想知道的，多着。（停）只是你从没给我机会问。',8,0,0),
+    sc('太吾在旁边，眼睛转来转去，笑得很有意思。'),
+    npc('TW','……好，那我先走了，你们聊。（起身）',0,5,0),
+    sc('然后你和道景就这样，在那家咖啡馆，说了两个小时。他问了你很多，你发现他是那种真的在听的人。'),
+  ],next:'ch3c'};
+ 
+  const ch3b_TW = {id:'ch3b_TW',type:'seq',items:[
+    sc('太吾得意地笑了一下，对你说：'),
+    npc('TW','（压低声音）你看他那个表情，他在吃醋。',0,8,0),
+    npc('DG','（隔着桌子）我听到了。',5,0,0),
+    npc('TW','……哦哦哦，那更好。',0,7,0),
+    sc('你在中间，左边是在假装没事实则已经有点黑脸的道景，右边是笑得很欠揍的太吾，觉得这个局面有点荒诞。'),
+  ],next:'ch3c'};
+ 
+  const ch3c = {id:'ch3c',type:'seq',items:[
+    sc('同一周，俊瑞知道了你在和另外两个人走近。他的反应是最特别的。'),
+    sc('他在走廊拦住你，语气一如既往没有起伏。'),
+    npc('JS','……你这几天，跟太吾和道景，来往很多。',0,0,6),
+    you('我们住同一栋楼，很正常。'),
+    npc('JS','……（停顿）正常。（重复这两个字，像在确认什么）',0,0,7),
+    you('你不高兴？'),
+    npc('JS','……（直视你）我从来不做自己不高兴的事。（停）但，（更低）……我也从来没想过要分享。',0,0,12),
+    int('暧昧','走廊里没有别人。他就站在那里，表情很平静，但眼睛里有一种让你无法假装看不见的东西——克制的，专注的，像是在做一个决定。'),
+  ],choices:[
+    ch('……那你想怎么办。','JS',{dg:0,tw:0,js:14},'ch4'),
+    ch('（没回答，绕开他走了）','N',{dg:0,tw:0,js:10},'ch4'),
+  ]};
+ 
+  // ═══ 第四章 ═══
+  const ch4 = {id:'ch4',type:'chapter_gate',num:'第四章',title:'深夜的心事',sub:'有些话，只有在夜里才能开口',next:'ch4a'};
+  const ch4a = {id:'ch4a',type:'seq',items:[
+    sc('那个周五，三个人分别在深夜敲了你的门或发来了消息。'),
+    sc('第一个是太吾，十点，手里拿着两瓶啤酒。'),
+    npc('TW','……我睡不着，你开着灯，我就猜你也没睡。（直接）',0,9,0),
+    you('进来吧。'),
+    sc('他坐在你床边的地板上，背靠着床，说了很多话——关于他的工作，关于压力，关于他不想让人看见的那些。'),
+    npc('TW','……你知道吗，我在你面前说话，不用想太多。（停）这很少见。',0,11,0),
+    int('亲密时刻','他把头往后靠在你的床上，距离你很近。你们都没有动，听着窗外的城市声音。他说："如果可以的话，我想就这样待很久。"你没有说不可以。'),
+  ],choices:[
+    ch('（就这样陪着他，什么都没说）','TW',{dg:0,tw:14,js:0},'ch4b'),
+    ch('（问他）你喜欢我吗。（直接）','TW',{dg:0,tw:12,js:0},'ch4b'),
+  ]};
+ 
+  const ch4b = {id:'ch4b',type:'seq',items:[
+    sc('凌晨十二点，太吾走了。十二点半，你收到了道景的消息。'),
+    sms('凌晨 00:31',[
+      {r:false,t:'还没睡？'},
+      {r:true, t:'刚刚才一个人'},
+      {r:false,t:'……太吾在你那里待了多久'},
+      {r:true, t:'你怎么知道'},
+      {r:false,t:'他经过我门口的时候，我开着门'},
+      {r:true, t:'……'},
+      {r:false,t:'没事，我只是想问你，睡得着吗'},
+      {r:true, t:'现在还好，你呢'},
+      {r:false,t:'……睡不着。你有时间的话，能下来一趟吗。六楼。'},
+    ]),
+  ],choices:[
+    ch('（去了）','DG',{dg:14,tw:0,js:0},'ch4c_go'),
+    ch('（说）你来七楼。','DG',{dg:12,tw:0,js:0},'ch4c_stay'),
+  ]};
+ 
+  const ch4c_go = {id:'ch4c_go',type:'seq',items:[
+    sc('道景开了门，看到你，表情有一瞬间的松动。'),
+    sc('他的房间里放着很小声的音乐，你不认识的曲子。他倒了两杯热茶，你们坐着，话不多，但不沉默。'),
+    npc('DG','……有时候，我不知道怎么跟人相处。（低）',8,0,0),
+    you('但你今天让我来了。'),
+    npc('DG','……（停）是。（看你）因为你不一样。',11,0,0),
+    int('深夜','他们低着头，把杯子放下，又拿起来。你坐得离他不远，能感觉到他的呼吸。他最后说："你留一会儿可以吗。"就这么一句，但你知道他把所有的话都放进这一句里了。'),
+  ],next:'ch4d'};
+ 
+  const ch4c_stay = {id:'ch4c_stay',type:'seq',items:[
+    sc('道景停顿了一下，然后来了。'),
+    sc('他站在你门口，看起来比平时小一号。你侧身让他进来，他在沙发上坐下，看着自己的手，说：'),
+    npc('DG','……我不擅长这个。（停）求人。',7,0,0),
+    you('但你来了。'),
+    npc('DG','……是。（抬头看你）你，让我觉得，来了值得。',12,0,0),
+    int('深夜','两个人在你的灯光下说了很久的话。快走的时候，他在门口站了一下，转身说："谢谢你今天。"听起来很简单，但说这句话的时候，他的声音低了半个调。'),
+  ],next:'ch4d'};
+ 
+  const ch4d = {id:'ch4d',type:'seq',items:[
+    sc('凌晨两点，你以为今晚结束了。'),
+    sc('走廊里有动静，你开门，俊瑞站在那里，不知道站了多久。'),
+    npc('JS','……（看到你开门，没动）你还没睡。',0,0,7),
+    you('你在外面站多久了？'),
+    npc('JS','……不久。（停）我想说一件事。',0,0,8),
+    you('说。'),
+    npc('JS','……（直视你）我不想和他们竞争这件事。（停）所以我想让你知道，我是认真的。',0,0,13),
+    int('深夜走廊','他没有进来，只是站在走廊里，门口的灯把他的侧脸照得很清楚。他的表情是认真的，眼神是沉的。他说完那句话，转身就走了。留下你站在原地，很久没有动。'),
+  ],choices:[
+    ch('（叫住他）……俊瑞。','JS',{dg:0,tw:0,js:14},'ch5'),
+    ch('（就看着他走了，关上门）','N',{dg:0,tw:0,js:11},'ch5'),
+  ]};
+ 
+  // ═══ 第五章 ═══
+  const ch5 = {id:'ch5',type:'chapter_gate',num:'第五章',title:'裂缝',sub:'三个人都知道发生了什么，但谁都没有先说破',next:'ch5a'};
+  const ch5a = {id:'ch5a',type:'seq',items:[
+    sc('事情在第五周开始往外溢。'),
+    sc('小区业主群里，有邻居随口提了一句，说最近老看到你和楼里三个"帅哥邻居"轮流出双入对，还半开玩笑地问是不是要摆酒了。'),
+    ev('📱 邻里传闻','「七楼那位最近可忙了」','消息很快在几个邻居群里传开，虽然没有恶意，但被三个人几乎同时看到了。'),
+    sc('三个人分别给你发了消息。'),
+    sms('当天三条消息',[
+      {r:false,t:'（道景）你看到业主群了吗。别在意，我跟物业说一声。'},
+      {r:false,t:'（太吾）哈哈哈哈不是我传的！但说真的，你还好吗。'},
+      {r:false,t:'（俊瑞）不用理会，我来处理。'},
+    ]),
+  ],choices:[
+    ch('先回道景','DG',{dg:10,tw:2,js:2},'ch5b_DG'),
+    ch('先回太吾','TW',{dg:2,tw:10,js:2},'ch5b_TW'),
+    ch('先回俊瑞','JS',{dg:2,tw:2,js:10},'ch5b_JS'),
+  ]};
+ 
+  const ch5b_DG = {id:'ch5b_DG',type:'seq',items:[
+    sms('回道景',[
+      {r:true, t:'不用你处理，是我自己的事'},
+      {r:false,t:'……（停很久）你不需要帮忙？'},
+      {r:true, t:'需要我自己能搞定，谢谢你想到'},
+      {r:false,t:'（更长的停）……好。但如果需要，告诉我。'},
+      {r:true, t:'嗯'},
+      {r:false,t:'……（很久之后）你今晚吃了吗。'},
+      {r:true, t:'你在问正事吗'},
+      {r:false,t:'算正事。我订了东西，够两个人吃。'},
+    ]),
+  ],next:'ch5c'};
+ 
+  const ch5b_TW = {id:'ch5b_TW',type:'seq',items:[
+    sms('回太吾',[
+      {r:true, t:'还好，你怎么一副没事人的样子'},
+      {r:false,t:'因为你没问题嘛，有我们呢'},
+      {r:true, t:'"我们"？'},
+      {r:false,t:'（停）……就是，你不是一个人。（停）我的意思是'},
+      {r:true, t:'你的意思是什么'},
+      {r:false,t:'……我的意思是，我在。（停）不只是朋友那种在。'},
+      {r:true, t:'（停了很久）'},
+      {r:false,t:'……你还在吗'},
+      {r:true, t:'在，在想你说的话'},
+    ]),
+  ],next:'ch5c'};
+ 
+  const ch5b_JS = {id:'ch5b_JS',type:'seq',items:[
+    sms('回俊瑞',[
+      {r:true, t:'你怎么解决'},
+      {r:false,t:'跟物业说一声，别担心'},
+      {r:true, t:'不用你解决我自己的事'},
+      {r:false,t:'（停）……我知道你能。但我想。'},
+      {r:true, t:'为什么'},
+      {r:false,t:'……因为这件事，有一半是因为我。'},
+      {r:true, t:'只有一半？'},
+      {r:false,t:'……（停）另一半，是因为我希望你和我有关系。'},
+    ]),
+  ],next:'ch5c'};
+ 
+  const ch5c = {id:'ch5c',type:'seq',items:[
+    sc('那晚，三个人难得聚在了一起，在你的客厅。没有人预谋，是太吾拉来了道景，道景遇到了正好上来的俊瑞。'),
+    sc('气氛不算轻松，但没有人挑破什么。'),
+    grp('客厅 · 三个人',[
+      {who:'TW',cls:'tw',t:'今天这事，大家都处理好了吧。（眼睛看向你）'},
+      {who:'DG',cls:'dg',t:'嗯。（没多说）'},
+      {who:'JS',cls:'js',t:'处理了。（看着道景）'},
+      {who:'TW',cls:'tw',t:'那就好。（对你）你吓到没有。'},
+      {who:'DG',cls:'dg',t:'……（先于你说）她/他没那么容易被吓到。'},
+      {who:'JS',cls:'js',t:'（看向道景，没说话，但眼神有什么东西）'},
+      {who:'TW',cls:'tw',t:'……（看看这个看看那个）好，你们三个，在打什么哑谜。'},
+    ]),
+  ],choices:[
+    ch('（打圆场）今天辛苦大家了，吃东西吗。','N',{dg:4,tw:4,js:4},'ch6'),
+    ch('（直接）你们三个，对我都有意思吧。','N',{dg:8,tw:8,js:8},'ch6'),
+  ]};
+ 
+  // ═══ 第六章：修罗场高潮之一——旅行 ═══
+  const ch6 = {id:'ch6',type:'chapter_gate',num:'第六章',title:'三天两夜',sub:'一场谁都没料到的同行',next:'ch6a'};
+  const ch6a = {id:'ch6a',type:'seq',items:[
+    sc('第七周，太吾提议大家一起去海边小镇玩三天——他说是"感谢邻里之情"，但没人信这个理由。'),
+    sc('结果就是：四个人挤在一辆车里，两晚住在同一间民宿的不同房间，餐桌永远是四人桌。'),
+    ev('🚗 旅行事件','海边民宿 · 三天两夜','没有人明说这趟旅行的目的，但每个人都清楚，这三天会把一些没说破的事情推到明面上。'),
+    sc('第一晚，大家在院子里烤火，太吾去买酒，只剩下你、道景和俊瑞。'),
+    npc('DG','……这趟旅行，是他的主意，但气氛，不完全是他控制的。（看着火光）',7,0,0),
+    npc('JS','（简短）他知道自己在做什么。',0,0,6),
+  ],choices:[
+    ch('你们两个也清楚自己在做什么吗。','N',{dg:6,tw:0,js:6},'ch6b'),
+    ch('（沉默地看着火，谁都没接话）','N',{dg:4,tw:0,js:4},'ch6b'),
+  ]};
+ 
+  const ch6b = {id:'ch6b',type:'seq',items:[
+    sc('太吾拎着酒回来，看到这个安静的场面，眼神闪了一下，还是笑着坐下。'),
+    npc('TW','……我错过什么了吗。（明知故问）',0,7,0),
+    sc('那晚喝到很晚，气氛松弛下来，四个人难得地说了很多真心话，笑声比平时更多。'),
+    sc('凌晨，你一个人走到沙滩上吹风，脚步声从后面传来——三个人几乎同时注意到你不见了，几乎同时出来找你。'),
+    ev('🌊 沙滩上','三个人同时出现','太吾从左边跑过来，道景从民宿方向快步走来，俊瑞几乎是无声地出现在你身后。三个人看到彼此都在，都愣了一下，没有人先开口。'),
+  ],choices:[
+    ch('（对三个人）你们都来了。','N',{dg:5,tw:5,js:5},'ch6c'),
+    ch('（先看向其中一个，眼神多停留了一会儿）','DG',{dg:9,tw:2,js:2},'ch6c_pick'),
+  ]};
+ 
+  const ch6c = {id:'ch6c',type:'seq',items:[
+    sc('海风很大，谁都没有先退开。太吾打破了沉默，笑着说要拍张四人合照，气氛暂时被他的插科打诨救回来。'),
+    sc('但你知道，这一晚之后，三个人都清楚地意识到——彼此都是认真的。'),
+    grp('凌晨的沙滩后 · 各自的心事',[
+      {who:'TW',cls:'tw',t:'（对自己）……得加快了，不然真的要输了。'},
+      {who:'DG',cls:'dg',t:'（对自己）……不能再等了。'},
+      {who:'JS',cls:'js',t:'（对自己）……我不会退。'},
+    ]),
+  ],next:'ch7'};
+ 
+  const ch6c_pick = {id:'ch6c_pick',type:'seq',items:[
+    sc('你的目光在道景身上多停了半秒，他注意到了，眼神暗了一下，像是被什么击中。'),
+    sc('太吾和俊瑞也都注意到了这个细节，谁都没说话，但空气里的味道变了。'),
+    npc('TW','（低声，只有你听见）……原来是这样啊。',0,3,0),
+  ],next:'ch7'};
+ 
+  // ═══ 第七章：危机 ═══
+  const ch7 = {id:'ch7',type:'chapter_gate',num:'第七章',title:'低谷',sub:'当他们其中一个遇到麻烦，你会先想到谁',next:'ch7a'};
+  const ch7a = {id:'ch7a',type:'seq',items:[
+    sc('旅行回来后没多久，坏消息接连传来。'),
+    sc('太吾接的一个重要拍摄项目临时被砍，工作室那边似乎还有别的麻烦，他一连三天没怎么发消息，朋友圈也停更了。'),
+    sc('与此同时，道景的事务所卷入一场合同纠纷，他连着几个晚上办公室的灯都亮到很晚。'),
+    sc('俊瑞则在训练中旧伤复发，被诊断需要静养一段时间，你听工作室的人提起，他这几天情绪很低。'),
+    sc('三个人，几乎同时陷入各自的低谷，而你只有一个晚上，一份心力。'),
+  ],choices:[
+    ch('先去找太吾','TW',{dg:0,tw:10,js:0},'ch7b_TW'),
+    ch('先去找道景','DG',{dg:10,tw:0,js:0},'ch7b_DG'),
+    ch('先去找俊瑞','JS',{dg:0,tw:0,js:10},'ch7b_JS'),
+  ]};
+ 
+  const ch7b_TW = {id:'ch7b_TW',type:'seq',items:[
+    sc('你敲开太吾的门，他明显意外，头发乱糟糟的，屋里堆着没整理的设备。'),
+    npc('TW','……你怎么来了。（想扯出笑容，没扯成）',0,8,0),
+    you('听说项目的事了。'),
+    npc('TW','（沉默一下，坐到地上）……第一次觉得，自己好像什么都做不好。',0,10,0),
+    sc('你在他旁边坐下，没有说太多安慰的话，只是陪他把那些设备一件件重新整理好。'),
+    npc('TW','……谢谢你没说"没关系"。（低声）我最讨厌听人说没关系。',0,13,0),
+    int('低谷','他靠在你肩膀上，很久没说话。平时那个爱说笑的人，此刻安静得让你有点心疼。他说："下次我难过的时候，可以先找你吗。"'),
+  ],next:'ch8'};
+ 
+  const ch7b_DG = {id:'ch7b_DG',type:'seq',items:[
+    sc('你上楼时，道景办公室的灯还亮着，你直接进去，看到他趴在一堆文件上，眼睛熬得通红。'),
+    npc('DG','……（抬头，惊讶）你怎么来了，这么晚。',8,0,0),
+    you('担心你。'),
+    npc('DG','……（愣住）没有人跟我说过这句话。（低头继续看文件，声音有点抖）',10,0,0),
+    sc('你把他手里的笔拿下来，逼他休息十分钟，泡了杯茶放在他面前。'),
+    npc('DG','……我一直觉得，麻烦要自己扛。（停）但现在，好像也不是那么难受了。',13,0,0),
+    int('低谷','他难得地卸下了那副冷静克制的样子，把头靠在你肩膀上，只说了一句："再让我这样待一会儿。"'),
+  ],next:'ch8'};
+ 
+  const ch7b_JS = {id:'ch7b_JS',type:'seq',items:[
+    sc('你敲开俊瑞的门，他坐在沙发上，腿上绑着护具，表情比平时更沉。'),
+    npc('JS','……（看到你）你不用特地过来。',0,0,8),
+    you('我想来。'),
+    npc('JS','……（沉默）这次伤，可能要养很久。（低声）我不知道还能不能回去训练。',0,0,10),
+    sc('你在他旁边坐下，没有说什么鼓励的空话，只是陪他坐了很久，帮他倒水、递药。'),
+    npc('JS','……我不习惯这样，被人照顾。（停）但你在，好像没那么难熬。',0,0,13),
+    int('低谷','他很少让人看到自己脆弱的一面，此刻却没有躲开你的目光。他说："谢谢你没有把我当成弱者。"'),
+  ],next:'ch8'};
+ 
+  // ═══ 第八章：坦白 ═══
+  const ch8 = {id:'ch8',type:'chapter_gate',num:'第八章',title:'说出口',sub:'三个人，各自在不同的夜晚，说出了没敢说的话',next:'ch8a'};
+  const ch8a = {id:'ch8a',type:'seq',items:[
+    sc('第八周，你开始意识到，你需要给一个答案了。'),
+    sc('不是因为外部压力，是因为三个人都在用各自的方式，等着你。'),
+    sc('道景的等待是安静的——他不催，不问，但每次见到你，他看你的时间比以前长了一点。'),
+    sc('太吾的等待是有点焦的——他试图用说笑消解，但偶尔会突然认真，突然安静。'),
+    sc('俊瑞的等待是最重的——他不多说，但他的存在方式本身，就像一个问号压在那里。'),
+    sc('你需要和他们三个，分别谈一次真正的话。'),
+  ],choices:[
+    ch('先去找道景','DG',{dg:5,tw:0,js:0},'ch8b_DG'),
+    ch('先去找太吾','TW',{dg:0,tw:5,js:0},'ch8b_TW'),
+    ch('先去找俊瑞','JS',{dg:0,tw:0,js:5},'ch8b_JS'),
+  ]};
+ 
+  const ch8b_DG = {id:'ch8b_DG',type:'seq',items:[
+    sc('你敲了他的门，他开门，看到是你，往旁边退了一步让你进来，没有说"你怎么来了"。'),
+    sc('他沏了茶，两个人坐着，沉默比以前更不一样——不是尴尬，是都在等对方先说。'),
+    you('……道景，你喜欢我吗。'),
+    npc('DG','（停顿，很长，抬头看你）……你想听实话。',9,0,0),
+    you('废话。'),
+    npc('DG','……（轻）是。比我以为的更。（停）但我不知道这对你公平不公平。',12,0,0),
+    you('为什么不公平。'),
+    npc('DG','……因为我不太擅长表达，给承诺，这些。（努力）但我，是认真的。',13,0,0),
+    int('深夜坦白','他说完，低下头，手指交叠在桌上。那是你第一次看到他有点慌。你伸手，放在他的手背上，他没有动，但你感觉到他的呼吸顿了一下。'),
+  ],next:'ch9'};
+ 
+  const ch8b_TW = {id:'ch8b_TW',type:'seq',items:[
+    sc('太吾开门的时候正在吃东西，看到你，把嘴里的东西咽下去，努力整理了一下表情。'),
+    npc('TW','（故意轻松）哟，稀客，进来坐。',0,8,0),
+    sc('你坐下，他在你对面，等你开口。'),
+    you('太吾，你对我，到底是什么意思。'),
+    npc('TW','……（不再装轻松）你想让我说清楚？',0,9,0),
+    you('嗯。'),
+    npc('TW','……（停）喜欢你。不是一般那种喜欢。（抬头，直接对上你的眼睛）我想和你在一起，但我不知道你那边是什么情况，所以我一直，没说。',0,13,0),
+    int('坦白','他把手边的水瓶推来推去，很少见的，他有点不知道手放哪里。平时总是很自然的他，现在像一个认真准备了很久答案的人。'),
+  ],next:'ch9'};
+ 
+  const ch8b_JS = {id:'ch8b_JS',type:'seq',items:[
+    sc('俊瑞开门，没有任何多余的表情，侧身让你进来。'),
+    sc('他的房间窗帘开着，夜色在外面，他在窗边站着，背对着你。'),
+    you('……俊瑞。'),
+    npc('JS','（没转身）我知道你来干嘛。',0,0,8),
+    you('那你先说。'),
+    npc('JS','（转身，看你）……我说过，我是认真的。（停）但我不会让你选我，是因为你觉得我等了你很久，或者因为我比另外两个人更强硬。（停）我要你选我，是因为你真的想。',0,0,13),
+    you('……你不怕我不选你？'),
+    npc('JS','……（停，很久）怕。（第一次，他的语气有了一丝裂缝）但比怕，我更不想用错误的方式，留住你。',0,0,14),
+    int('窗边','他站在那里，夜色打在他背上。你们之间有三步的距离，但你感觉得到那个距离正在变成别的东西。'),
+  ],next:'ch9'};
+ 
+  // ═══ 第九章：抉择前夜（修罗场高潮） ═══
+  const ch9 = {id:'ch9',type:'chapter_gate',num:'第九章',title:'摊牌',sub:'第一次，三个人同时站在了你面前',next:'ch9a'};
+  const ch9a = {id:'ch9a',type:'seq',items:[
+    sc('第九周的某个傍晚，你正在收拾东西，门铃响了一次——然后一次——又一次。'),
+    sc('打开门，走廊里站着三个人，谁都没提前通知谁，却在同一个时间出现在你门口。'),
+    ev('⚡ 修罗场','三人同时到场','没有人先说话，三个人互相看了一眼，气氛瞬间凝固——所有人都清楚彼此是为了什么而来。'),
+    npc('TW','……（尴尬地笑）这也太巧了吧。',0,4,0),
+    npc('DG','（看着俊瑞和太吾）……看来大家都想通了。',4,0,0),
+    npc('JS','（面无表情）那正好，一起说清楚。',0,0,4),
+  ],choices:[
+    ch('（请他们都进来，坐下来好好说）','N',{dg:5,tw:5,js:5},'ch9b'),
+    ch('（对其中一个先开口）……你先留下，你们俩先回去。','DG',{dg:8,tw:-2,js:-2},'ch9c'),
+  ]};
+ 
+  const ch9b = {id:'ch9b',type:'seq',items:[
+    sc('客厅里，三个人分坐三处，气氛紧绷得能听见彼此的呼吸声。'),
+    grp('客厅 · 摊牌',[
+      {who:'DG',cls:'dg',t:'……我先说。这些日子，我是认真的，从来没有过。'},
+      {who:'TW',cls:'tw',t:'我也是。我知道我平时看着不着调，但这次，是真的。'},
+      {who:'JS',cls:'js',t:'……我不擅长说这些。但我说过的话，都算数。'},
+    ]),
+    sc('三个人几乎是同时看向你，等着一个答案。你知道，这个夜晚，你不能再回避了。'),
+    npc('DG','……我们不需要你现在马上说。（停）但你要知道，我们都在等。',6,0,0),
+    npc('TW','对，慢慢想，但……别让我们等太久，好吗。',0,6,0),
+    npc('JS','……我等得起。（看着你）但我希望，你的答案是真的想清楚了的。',0,0,6),
+  ],next:'ch10'};
+ 
+  const ch9c = {id:'ch9c',type:'seq',items:[
+    sc('你叫住了道景，另外两个人对视一眼，没有多说什么，转身离开了。走廊里只剩下轻轻的脚步声。'),
+    npc('DG','……（有点意外）你留下我。',10,0,0),
+    you('我想先跟你说清楚一些事。'),
+    npc('DG','……（认真听着）好，我在。',8,0,0),
+    sc('这一晚，你和道景谈了很久，把这段时间的心事都摊开来说。你没有当场给出答案，但道景明显松了一口气——至少，他知道自己被认真对待过。'),
+  ],next:'ch10'};
+ 
+  // ═══ 第十章：终章 · 选择 ═══
+  const ch10 = {id:'ch10',type:'chapter_gate',num:'第十章',title:'答案',sub:'临溪公寓的最后一夜',next:'ch10a'};
+  const ch10a = {id:'ch10a',type:'seq',items:[
+    sc('那晚之后，你一个人待在窗边，看着楼下的街灯，想了很久。'),
+    sc('三个人，三种方式，三种温度。'),
+    sc('但你只能做一个选择。'),
+  ],choices:[
+    ch('选择李道景','DG',{dg:20,tw:-5,js:-5},'end_DG'),
+    ch('选择姜太吾','TW',{dg:-5,tw:20,js:-5},'end_TW'),
+    ch('选择徐俊瑞','JS',{dg:-5,tw:-5,js:20},'end_JS'),
+    ch('……我还没想好。（暂时谁都不选）','N',{dg:0,tw:0,js:0},'end_alone'),
+  ]};
+ 
+  const end_DG = {id:'end_DG',type:'ending',badge:'🥃',title:'道景的选择',whoClass:'dg',whoText:'李道景',
+    desc:`你敲了六楼的门。\n他开门，看到你，什么都没问。\n\n你说：我选了你。\n他沉默了三秒，然后说：\n"我等这句话等了很久。"\n\n他不是很会说甜话，\n但他把你让进去，\n沏了两杯茶，\n就这样，从那个夜晚开始。\n\n太吾后来发消息说"恭喜"，\n他是这样的人。\n俊瑞没有说什么，\n但他之后见到你，\n眼神还是那双眼神。\n\n道景把你的手握着，说：\n"我会慢慢学的。"\n你说：我也是。`};
+ 
+  const end_TW = {id:'end_TW',type:'ending',badge:'🌙',title:'太吾的选择',whoClass:'tw',whoText:'姜太吾',
+    desc:`你没有敲门，\n直接发消息：出来一下。\n\n他几乎是秒出来的，\n站在走廊，睡衣，头发没打理，\n眼睛里有一点点惊喜在藏着。\n\n你说：我想好了，是你。\n他沉默了大概四秒，\n然后笑了，真的笑，\n说："我本来以为要等更久的。"\n\n道景知道之后没有说什么，\n只是点了点头。\n俊瑞说了一句"好"，就没了。\n\n太吾把你的手指扣住，\n说："以后不准再让我猜了。"\n你说：你也是。`};
+ 
+  const end_JS = {id:'end_JS',type:'ending',badge:'🌃',title:'俊瑞的选择',whoClass:'js',whoText:'徐俊瑞',
+    desc:`你敲了他的门，\n他开门，比你想象的快，\n像是他一直在门这边。\n\n你还没开口，他说：\n"你想好了。"\n不是问句。\n\n你说：是你。\n他没有说话，\n往旁边站了一下，\n让你进来。\n\n就这样，没有太多话，\n但他关上门，\n把你挡在里面，\n说了一句：\n"以后，你不需要再想了。"\n\n太吾后来问你，你说了。\n他说："哦，意料之中。"\n然后假装很洒脱地换了话题。\n道景什么都没说，\n但你知道他明白了。\n\n这件事就这样结束，又开始。`};
+ 
+  const end_alone = {id:'end_alone',type:'ending',badge:'✦',title:'还没想好',whoClass:'alone',whoText:'——',
+    desc:`你站在七楼，\n没有敲任何人的门。\n\n你知道这个答案不够，\n但你也知道，\n仓促给出的答案，\n比"还没想好"更伤人。\n\n三个人都还在。\n这栋楼还在。\n你还在。\n\n……也许，明天再想。`};
+ 
+  const allNodes=[s0,s0a,s0b,s0c,s0d,
+    ch1,ch1a,ch1b_DG,ch1b_TW,ch1b_JS,ch1c,
+    ch2,ch2a,ch2b,ch2c,ch2d,
+    ch3,ch3a,ch3b_DG,ch3b_TW,ch3c,
+    ch4,ch4a,ch4b,ch4c_go,ch4c_stay,ch4d,
+    ch5,ch5a,ch5b_DG,ch5b_TW,ch5b_JS,ch5c,
+    ch6,ch6a,ch6b,ch6c,ch6c_pick,
+    ch7,ch7a,ch7b_TW,ch7b_DG,ch7b_JS,
+    ch8,ch8a,ch8b_DG,ch8b_TW,ch8b_JS,
+    ch9,ch9a,ch9b,ch9c,
+    ch10,ch10a,
+    end_DG,end_TW,end_JS,end_alone
+  ];
+  allNodes.forEach(n=>{nodes[n.id]=n;});
+  return {nodes,start:'s0'};
+}
+ 
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let G={bgId:null,pId:null,story:null,curId:null,seqIdx:0,
+  dg:10,tw:10,js:10,chapter:0};
+ 
+function applyFx(fx){
+  if(!fx)return;
+  G.dg=Math.max(0,Math.min(100,G.dg+(fx.dg||0)));
+  G.tw=Math.max(0,Math.min(100,G.tw+(fx.tw||0)));
+  G.js=Math.max(0,Math.min(100,G.js+(fx.js||0)));
+  updateBars();
+}
+function updateBars(){
+  document.getElementById('fDG').style.width=G.dg+'%';
+  document.getElementById('fTW').style.width=G.tw+'%';
+  document.getElementById('fJS').style.width=G.js+'%';
+  document.getElementById('nDG').textContent=G.dg;
+  document.getElementById('nTW').textContent=G.tw;
+  document.getElementById('nJS').textContent=G.js;
+}
+ 
+// ══════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════
+const chat=()=>document.getElementById('gChat');
+const scrollDown=()=>{const c=chat();setTimeout(()=>c.scrollTo({top:c.scrollHeight,behavior:'smooth'}),60);};
+ 
+const WHO_NAME={DG:'李道景',TW:'姜太吾',JS:'徐俊瑞'};
+const WHO_CLS={DG:'avi-DG npc-DG',TW:'avi-TW npc-TW',JS:'avi-JS npc-JS'};
+const WHO_INIT={DG:'道',TW:'太',JS:'俊'};
+ 
+function addScene(text){
+  const d=document.createElement('div');d.className='scene-blk';d.textContent=text;
+  chat().appendChild(d);scrollDown();
+}
+function addNpc(who,text,dg,tw,js){
+  const row=document.createElement('div');row.className='msg-row npc-'+who;
+  const avi=document.createElement('div');avi.className='msg-avi '+WHO_CLS[who].split(' ')[0];avi.textContent=WHO_INIT[who];
+  const body=document.createElement('div');body.className='msg-body';
+  const wh=document.createElement('div');wh.className='msg-who';wh.textContent=WHO_NAME[who];
+  const bbl=document.createElement('div');bbl.className='msg-bubble';bbl.textContent=text;
+  let tags='';
+  if(dg>0)tags+=`<span class="stag dg-up">▲ 道景</span>`;
+  if(tw>0)tags+=`<span class="stag tw-up">▲ 太吾</span>`;
+  if(js>0)tags+=`<span class="stag js-up">▲ 俊瑞</span>`;
+  body.appendChild(wh);body.appendChild(bbl);
+  if(tags){const td=document.createElement('div');td.className='stat-tags';td.innerHTML=tags;body.appendChild(td);}
+  row.appendChild(avi);row.appendChild(body);
+  chat().appendChild(row);scrollDown();
+}
+function addPlayer(text){
+  const row=document.createElement('div');row.className='msg-row player';
+  const avi=document.createElement('div');avi.className='msg-avi avi-P';avi.textContent='나';
+  const body=document.createElement('div');body.className='msg-body';
+  const wh=document.createElement('div');wh.className='msg-who';wh.textContent='나';
+  const bbl=document.createElement('div');bbl.className='msg-bubble';bbl.textContent=text;
+  body.appendChild(wh);body.appendChild(bbl);
+  row.appendChild(body);row.appendChild(avi);
+  chat().appendChild(row);scrollDown();
+}
+function addSystem(text){
+  const row=document.createElement('div');row.className='msg-row system';
+  const body=document.createElement('div');body.className='msg-body';
+  const bbl=document.createElement('div');bbl.className='msg-bubble';bbl.textContent=text;
+  body.appendChild(bbl);row.appendChild(body);
+  chat().appendChild(row);scrollDown();
+}
+function addSms(time,msgs){
+  const w=document.createElement('div');w.className='sms-wrap';
+  let html=`<div class="sms-time">${time}</div>`;
+  msgs.forEach(m=>{html+=`<div class="sms-line${m.r?' r':''}"><div class="sms-bbl">${m.t}</div></div>`;});
+  w.innerHTML=html;chat().appendChild(w);scrollDown();
+}
+function addGroup(title,msgs){
+  const w=document.createElement('div');w.className='group-wrap';
+  const hd=document.createElement('div');hd.className='group-header';hd.innerHTML=`💬 ${title}`;
+  const bd=document.createElement('div');bd.className='group-body';
+  msgs.forEach(m=>{
+    const g=document.createElement('div');g.className='gmsg';
+    const cls={DG:'avi-DG',TW:'avi-TW',JS:'avi-JS'}[m.who]||'avi-P';
+    const init={DG:'道',TW:'太',JS:'俊'}[m.who]||'?';
+    const wcls=m.cls||'oth';
+    g.innerHTML=`<div class="gmsg-avi ${cls}">${init}</div><div class="gmsg-body"><div class="gm-who ${wcls}">${m.who}</div><div class="gm-text">${m.t}</div></div>`;
+    bd.appendChild(g);
+  });
+  w.appendChild(hd);w.appendChild(bd);
+  chat().appendChild(w);scrollDown();
+}
+function addEvent(et,ti,bo){
+  const w=document.createElement('div');w.className='ev-card';
+  w.innerHTML=`<div class="ev-type">${et}</div><div class="ev-title">${ti}</div><div class="ev-body">${bo}</div>`;
+  chat().appendChild(w);scrollDown();
+}
+function addIntimate(label,text){
+  const w=document.createElement('div');w.className='intimate-blk';
+  w.innerHTML=`<div class="intimate-label">——— ${label} ———</div><div class="intimate-text">${text}</div>`;
+  chat().appendChild(w);scrollDown();
+}
+ 
+function setChoices(choices){
+  const wrap=document.getElementById('choicesWrap');
+  const list=document.getElementById('choicesList');
+  list.innerHTML='';
+  choices.forEach((c,i)=>{
+    const btn=document.createElement('button');btn.className='choice-btn';
+    const hc=c.hint==='DG'?'hint-DG':c.hint==='TW'?'hint-TW':c.hint==='JS'?'hint-JS':'hint-N';
+    const hl=c.hint==='DG'?'道景':c.hint==='TW'?'太吾':c.hint==='JS'?'俊瑞':'';
+    btn.innerHTML=`<span class="choice-num">${i+1}</span><span>${c.text}</span>${hl?`<span class="c-hint ${hc}">${hl}</span>`:''}`;
+    btn.onclick=()=>onChoice(c);
+    list.appendChild(btn);
+  });
+  wrap.style.display='block';scrollDown();
+}
+function hideChoices(){document.getElementById('choicesWrap').style.display='none';}
+ 
+// ══════════════════════════════════════
+// ENGINE
+// ══════════════════════════════════════
+function showChOv(num,title,sub,cb){
+  const o=document.getElementById('chOv');
+  document.getElementById('coNum').textContent=num;
+  document.getElementById('coTitle').textContent=title;
+  document.getElementById('coSub').textContent=sub;
+  o.classList.add('show');
+  setTimeout(()=>{o.classList.remove('show');setTimeout(()=>{if(cb)cb();},400);},2400);
+}
+ 
+function gotoNode(id){
+  if(!id)return;
+  const node=G.story.nodes[id];
+  if(!node){console.warn('Missing node:',id);return;}
+  G.curId=id;G.seqIdx=0;
+  runNode(node);
+}
+ 
+function runNode(node){
+  if(node.type==='chapter_gate'){
+    G.chapter++;
+    document.getElementById('gCh').textContent=node.num+' · '+node.title;
+    showChOv(node.num,node.title,node.sub,()=>gotoNode(node.next));
+    return;
+  }
+  if(node.type==='seq'){runSeq(node);return;}
+  if(node.type==='ending'){showEnding(node);return;}
+  if(node.next){gotoNode(node.next);return;}
+}
+ 
+function runSeq(node){
+  const items=node.items||[];
+  if(G.seqIdx>=items.length){
+    if(node.choices)setChoices(node.choices);
+    else if(node.next)setTimeout(()=>gotoNode(node.next),300);
+    return;
+  }
+  const item=items[G.seqIdx++];
+  if(item.type==='scene')   addScene(item.text);
+  else if(item.type==='npc')    {applyFx({dg:item.dg,tw:item.tw,js:item.js});addNpc(item.who,item.text,item.dg,item.tw,item.js);}
+  else if(item.type==='player') addPlayer(item.text);
+  else if(item.type==='event')  addEvent(item.evType,item.title,item.body);
+  else if(item.type==='sms')    addSms(item.time,item.msgs);
+  else if(item.type==='group')  addGroup(item.title,item.msgs);
+  else if(item.type==='intimate') addIntimate(item.label,item.text);
+  const delay=(item.type==='sms'||item.type==='group')?750:380;
+  setTimeout(()=>runSeq(node),delay);
+}
+ 
+function onChoice(c){
+  hideChoices();
+  if(c.hint!=='N')addPlayer(c.text);
+  applyFx(c.fx);
+  setTimeout(()=>gotoNode(c.next),400);
+}
+ 
+function showEnding(node){
+  hideChoices();
+  document.getElementById('eBadge').textContent=node.badge;
+  document.getElementById('eTitle').textContent=node.title;
+  const ew=document.getElementById('eWho');
+  ew.textContent=node.whoText;ew.className='e-who '+node.whoClass;
+  document.getElementById('eDesc').textContent=node.desc;
+  document.getElementById('ef1').textContent=G.dg;
+  document.getElementById('ef2').textContent=G.tw;
+  document.getElementById('ef3').textContent=G.js;
+  setTimeout(()=>goTo('s-ending'),800);
+}
+ 
+// ══════════════════════════════════════
+// SETUP
+// ══════════════════════════════════════
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>{s.style.display='none';s.classList.remove('active');});
+  const s=document.getElementById(id);s.style.display='flex';
+  setTimeout(()=>s.classList.add('active'),10);
+}
+ 
+function startGame(){
+  if(!G.bgId||!G.pId)return;
+  G.story=buildStory(G.bgId,G.pId);
+  G.dg=10;G.tw=10;G.js=10;G.chapter=0;
+  chat().innerHTML='';updateBars();
+  goTo('s-game');
+  setTimeout(()=>gotoNode(G.story.start),300);
+}
+ 
+function hardRestart(){
+  G={bgId:null,pId:null,story:null,curId:null,seqIdx:0,dg:10,tw:10,js:10,chapter:0};
+  document.querySelectorAll('.bg-card,.pcard-item').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('btnBg').disabled=true;
+  document.getElementById('btnP').disabled=true;
+  goTo('s-title');
+}
+ 
+function doSave(){
+  if(!G.bgId)return;
+  localStorage.setItem('syytx_save',JSON.stringify({bgId:G.bgId,pId:G.pId,curId:G.curId,dg:G.dg,tw:G.tw,js:G.js,chapter:G.chapter,date:new Date().toLocaleDateString('zh-CN')}));
+  alert('已保存');
+}
+function doLoad(){
+  const raw=localStorage.getItem('syytx_save');
+  if(!raw){alert('没有存档');return;}
+  const d=JSON.parse(raw);
+  G.bgId=d.bgId;G.pId=d.pId;G.dg=d.dg;G.tw=d.tw;G.js=d.js;G.chapter=d.chapter;
+  G.story=buildStory(G.bgId,G.pId);
+  chat().innerHTML='';updateBars();
+  goTo('s-game');
+  setTimeout(()=>gotoNode(d.curId||G.story.start),300);
+}
+ 
+function initBgList(){
+  const list=document.getElementById('bgList');
+  BG_OPTIONS.forEach(b=>{
+    const c=document.createElement('div');c.className=`bg-card ${b.accent}-bg`;
+    c.innerHTML=`<div class="bg-check">✓</div><div class="bg-accent ${b.accent}">${b.tag}</div><div class="bg-name">${b.name}</div><div class="bg-desc">${b.desc}</div><div class="bg-trait">${b.trait}</div>`;
+    c.onclick=()=>{document.querySelectorAll('.bg-card').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');G.bgId=b.id;document.getElementById('btnBg').disabled=false;};
+    list.appendChild(c);
+  });
+}
+function initPList(){
+  const list=document.getElementById('pList');
+  PERSONALITIES.forEach(p=>{
+    const c=document.createElement('div');c.className='bg-card pcard-item';
+    c.innerHTML=`<div class="bg-check">✓</div><div style="font-size:20px;margin-bottom:4px">${p.icon}</div><div class="bg-name">${p.name}</div><div class="bg-desc">${p.desc}</div><div class="bg-trait">${p.tone}</div>`;
+    c.onclick=()=>{document.querySelectorAll('.pcard-item').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');G.pId=p.id;document.getElementById('btnP').disabled=false;};
+    list.appendChild(c);
+  });
+}
+initBgList();initPList();
+document.querySelectorAll('.screen').forEach(s=>{if(s.id!=='s-title'){s.style.display='none';s.classList.remove('active');}});
+</script>
+</body>
+</html>
+ 
